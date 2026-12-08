@@ -1,148 +1,201 @@
-# REST API Wilayah — City dan District
+REST API Wilayah — Province, City, dan District
 
-**Mata kuliah:** Pemrograman Web Service  
-**Nama repository:** `pws-24010110059`  
-**NIM:** `24010110059`  
-**Provinsi tugas:** Kalimantan Selatan (nomor 22, kode wilayah `63`)
+Identitas Mahasiswa
 
-Project ini melanjutkan project Laravel praktikum Pertemuan 9–10. API menggunakan prefix `/api`, JSON, Eloquent, Form Request, API Resource, pagination, dan soft delete.
+* Nama: Fariell Prataama Saputra
+* NIM: 24010110059
+* Mata Kuliah: Pemrograman Web Service
+* Framework: Laravel
+* Database: MariaDB
+* Repository: pws-24010110059
 
-## Persyaratan
+Informasi Provinsi Tugas
 
-- PHP 8.3 atau lebih baru
-- Composer
-- MySQL/MariaDB (XAMPP)
-- Postman
+* NIM: 24010110059
+* Nomor provinsi tugas: 22
+* Provinsi: Kalimantan Selatan
+* Kode wilayah: 63
 
-## Menjalankan project
+Deskripsi Proyek
 
-```bash
+Project ini merupakan implementasi REST API menggunakan Laravel untuk pengelolaan data wilayah administratif Indonesia.
+
+API menyediakan pengelolaan tiga jenis data:
+
+1. Province — data provinsi.
+2. City — data kabupaten/kota.
+3. District — data kecamatan.
+
+Project ini melanjutkan project Laravel praktikum Pertemuan 9–10. API menggunakan prefix /api, format JSON, Eloquent ORM, Form Request, API Resource, pagination, relasi antarmodel, dan Soft Delete.
+
+Teknologi dan Persyaratan
+
+* PHP 8.3 atau lebih baru
+* Laravel
+* Composer
+* MariaDB
+* XAMPP
+* Postman
+
+Menjalankan Project
+
+1. Install dependency
+
 composer install
-cp .env.example .env
+
+2. Membuat file konfigurasi
+
+Salin .env.example menjadi .env.
+
+Untuk Windows PowerShell:
+
+Copy-Item .env.example .env
+
+3. Generate application key
+
 php artisan key:generate
-```
 
-Atur koneksi database pada `.env` (contoh database MySQL bernama `webservice_laravel`), lalu jalankan:
+4. Konfigurasi database
 
-```bash
+Atur koneksi database pada file .env:
+
+DB_CONNECTION=mariadb
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=webservice-laravel
+DB_USERNAME=root
+DB_PASSWORD=
+
+Pastikan MariaDB aktif dan database webservice-laravel sudah dibuat.
+
+5. Menjalankan migration dan seeder
+
 php artisan migrate:fresh --seed
+
+Perhatian: Perintah migrate:fresh akan menghapus seluruh tabel dan data lama pada database yang dipilih. Gunakan hanya pada database pengembangan atau tugas.
+
+Seeder membuat data provinsi Kalimantan Selatan, empat kota/kabupaten, dan minimal dua kecamatan untuk setiap kota.
+
+DatabaseSeeder menjalankan ProvinceSeeder, CitySeeder, lalu DistrictSeeder secara berurutan.
+
+6. Menjalankan server
+
 php artisan serve
-```
 
-> `migrate:fresh` menghapus seluruh tabel dan data lama pada database yang dipilih. Gunakan hanya pada database pengembangan/tugas.
+Base URL API:
 
-Seeder membuat data provinsi Kalimantan Selatan, empat kota/kabupaten, dan minimal dua kecamatan untuk setiap kota. `DatabaseSeeder` menjalankan `ProvinceSeeder`, `CitySeeder`, lalu `DistrictSeeder` secara berurutan.
+http://127.0.0.1:8000/api
 
-## Format request
+Format Request
 
 Gunakan header berikut pada Postman:
 
-```http
 Accept: application/json
 Content-Type: application/json
-```
 
-## Endpoint Province (project praktikum)
+Endpoint Province
 
-| Method | URL | Keterangan |
-|---|---|---|
-| GET | `/api/provinces` | Daftar provinsi, paginasi 10 |
-| GET | `/api/provinces/{province}` | Detail provinsi |
-| POST | `/api/provinces` | Tambah provinsi |
-| PUT/PATCH | `/api/provinces/{province}` | Ubah provinsi |
-| DELETE | `/api/provinces/{province}` | Soft delete; 409 jika masih punya kota |
+Method	URL	Keterangan
+GET	/api/provinces	Daftar provinsi, paginasi 10
+GET	/api/provinces/{province}	Detail provinsi
+POST	/api/provinces	Tambah provinsi
+PUT/PATCH	/api/provinces/{province}	Ubah provinsi
+DELETE	/api/provinces/{province}	Soft delete; 409 jika masih punya kota
 
-## Endpoint City
+Endpoint City
 
-| Method | URL | Keterangan |
-|---|---|---|
-| GET | `/api/cities` | Daftar kota, paginasi 10 dan urut kode |
-| GET | `/api/provinces/{province}/cities` | Daftar kota pada satu provinsi, paginasi dan urutan sama |
-| GET | `/api/cities/{city}` | Detail kota beserta `province` |
-| POST | `/api/cities` | Tambah kota |
-| PUT/PATCH | `/api/cities/{city}` | Ubah kota; PUT wajib lengkap, PATCH boleh sebagian |
-| DELETE | `/api/cities/{city}` | Soft delete; 409 jika masih punya kecamatan |
+Method	URL	Keterangan
+GET	/api/cities	Daftar kota, paginasi 10 dan urut kode
+GET	/api/provinces/{province}/cities	Daftar kota berdasarkan provinsi
+GET	/api/cities/{city}	Detail kota beserta province
+POST	/api/cities	Tambah kota
+PUT/PATCH	/api/cities/{city}	Ubah kota
+DELETE	/api/cities/{city}	Soft delete; 409 jika masih punya kecamatan
 
-### Body POST/PUT City
+Body POST/PUT City
 
-```json
 {
   "province_id": 1,
   "code": "63.99",
   "name": "Kota Uji"
 }
-```
 
-`province_id` wajib berupa ID provinsi yang ada dan belum dihapus; `code` wajib, string maksimal 10 karakter dan unik; `name` wajib, string maksimal 100 karakter.
+Ketentuan validasi:
 
-## Endpoint District
+* province_id wajib berupa ID provinsi yang tersedia dan belum dihapus.
+* code wajib, berupa string maksimal 10 karakter dan unik.
+* name wajib, berupa string maksimal 100 karakter.
 
-| Method | URL | Keterangan |
-|---|---|---|
-| GET | `/api/districts` | Daftar kecamatan, paginasi 10 dan urut kode |
-| GET | `/api/cities/{city}/districts` | Daftar kecamatan dalam satu kota, paginasi dan urutan sama |
-| GET | `/api/districts/{district}` | Detail kecamatan beserta `city` |
-| POST | `/api/districts` | Tambah kecamatan |
-| PUT/PATCH | `/api/districts/{district}` | Ubah kecamatan; PUT wajib lengkap, PATCH boleh sebagian |
-| DELETE | `/api/districts/{district}` | Soft delete |
+Endpoint District
 
-### Body POST/PUT District
+Method	URL	Keterangan
+GET	/api/districts	Daftar kecamatan, paginasi 10 dan urut kode
+GET	/api/cities/{city}/districts	Daftar kecamatan berdasarkan kota
+GET	/api/districts/{district}	Detail kecamatan beserta city
+POST	/api/districts	Tambah kecamatan
+PUT/PATCH	/api/districts/{district}	Ubah kecamatan
+DELETE	/api/districts/{district}	Soft delete
 
-```json
+Body POST/PUT District
+
 {
   "city_id": 1,
   "code": "63.71.99",
   "name": "Kecamatan Uji"
 }
-```
 
-`city_id` wajib berupa ID kota yang ada dan belum dihapus; `code` wajib, string maksimal 10 karakter dan unik; `name` wajib, string maksimal 100 karakter.
+Ketentuan validasi:
 
-## Validasi dan status HTTP
+* city_id wajib berupa ID kota yang tersedia dan belum dihapus.
+* code wajib, berupa string maksimal 10 karakter dan unik.
+* name wajib, berupa string maksimal 100 karakter.
 
-- `200`: GET dan update berhasil.
-- `201`: data berhasil dibuat.
-- `204`: soft delete berhasil, tanpa body.
-- `404`: ID data tidak ditemukan (`Data not found`) atau URL tidak tersedia (`Endpoint not found`).
-- `409`: penghapusan provinsi yang masih memiliki kota atau kota yang masih memiliki kecamatan.
-- `422`: validasi gagal, misalnya field wajib kosong, kode duplikat, atau foreign key tidak valid.
+Validasi dan Status HTTP
 
-PUT mewajibkan seluruh field; PATCH menerima field yang ingin diubah saja. Penghapusan memakai `SoftDeletes`, sehingga nilai `deleted_at` terisi dan data tidak dihapus permanen.
+Status	Keterangan
+200	GET dan update berhasil
+201	Data berhasil dibuat
+204	Soft delete berhasil tanpa response body
+404	Data atau endpoint tidak ditemukan
+409	Penghapusan ditolak karena masih memiliki data relasi
+422	Validasi request gagal
 
-## Contoh pengujian Postman
+PUT mewajibkan seluruh field, sedangkan PATCH menerima field yang ingin diubah saja.
 
-1. `GET /api/cities`
-2. `GET /api/provinces/1/cities` (sesuaikan ID provinsi)
-3. `GET /api/cities/1`
-4. `GET /api/cities/99999` — harapkan 404.
-5. `POST /api/cities` dengan body City valid — harapkan 201.
-6. Ulangi POST dengan `code` yang sama — harapkan 422.
-7. POST dengan `province_id` yang tidak ada — harapkan 422.
-8. `PUT /api/cities/{id}` dengan body tidak lengkap — harapkan 422.
-9. `PATCH /api/cities/{id}` dengan `{"name":"Kota Uji Baru"}` — harapkan 200.
-10. `DELETE /api/cities/{id}` yang masih memiliki district — harapkan 409.
-11. Uji endpoint District dengan pola serupa, termasuk GET detail, 404, POST valid/invalid, PUT, PATCH, dan DELETE.
+Penghapusan menggunakan fitur SoftDeletes, sehingga nilai deleted_at terisi dan data tidak langsung dihapus secara permanen dari database.
 
-## Struktur implementasi
+Contoh Pengujian Postman
 
-- `app/Models/City.php`, `District.php`, `Province.php`
-- `app/Http/Requests/CityRequest.php`, `DistrictRequest.php`
-- `app/Http/Resources/CityResource.php`, `DistrictResource.php`
-- `app/Http/Controllers/Api/CityController.php`, `DistrictController.php`
-- `database/migrations/*create_cities_table.php`, `*create_districts_table.php`
-- `database/seeders/ProvinceSeeder.php`, `CitySeeder.php`, `DistrictSeeder.php`
+1. GET /api/cities — menampilkan daftar kota.
+2. GET /api/provinces/1/cities — menampilkan kota berdasarkan provinsi.
+3. GET /api/cities/1 — menampilkan detail kota.
+4. GET /api/cities/99999 — menguji respons 404.
+5. POST /api/cities — menambahkan kota dengan data valid.
+6. Mengulangi POST dengan kode yang sama — menguji validasi 422.
+7. POST dengan province_id yang tidak tersedia — menguji validasi 422.
+8. PUT /api/cities/{id} dengan body tidak lengkap — menguji validasi 422.
+9. PATCH /api/cities/{id} — mengubah sebagian data.
+10. DELETE /api/cities/{id} yang masih memiliki district — menguji respons 409.
+11. Melakukan pengujian serupa pada endpoint District, termasuk GET, POST, PUT, PATCH, dan DELETE.
 
-## GitHub
+Struktur Implementasi
 
-Buat repository publik bernama `pws-24010110059`, lalu dari folder project jalankan:
+* app/Models/ — Model Province, City, dan District.
+* app/Http/Controllers/Api/ — Controller API.
+* app/Http/Requests/ — Validasi request.
+* app/Http/Resources/ — Format response JSON.
+* database/migrations/ — Struktur tabel database.
+* database/seeders/ — Data awal.
+* routes/api.php — Definisi endpoint API.
 
-```bash
-git init
-git add .
-git commit -m "chore: lanjutkan project praktikum"
-git branch -M main
-git remote add origin https://github.com/USERNAME/pws-24010110059.git
-git push -u origin main
-```
+Repository GitHub
 
-Lakukan commit bertahap setiap menyelesaikan bagian. Pastikan `.env` tidak ikut terunggah; gunakan `.env.example` sebagai contoh konfigurasi.
+Source code project dapat diakses melalui repository berikut:
+
+24010110059-fariell-pratama-saputra
+
+Pengembang
+
+Fariell Prataama Saputra
+NIM: 24010110059
+Mata Kuliah Pemrograman Web Service
